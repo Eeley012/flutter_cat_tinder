@@ -1,0 +1,42 @@
+# Ключ API и локальная конфигурация — никогда не коммитим
+config.json
+
+# Разное
+*.class
+*.log
+*.swp
+.DS_Store
+.atom/
+.build/
+.history
+migrate_working_dir/
+
+# IDE
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Flutter / Dart / pub
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Символикация и обфускация
+app.*.symbols
+app.*.map.json
+
+# Артефакты сборки Android
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Подпись Android — если появится свой keystore
+*.jks
+*.keystore
+key.properties
