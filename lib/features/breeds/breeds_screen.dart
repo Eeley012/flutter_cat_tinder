@@ -42,7 +42,7 @@ class _BreedsScreenState extends State<BreedsScreen> {
     } else if (breeds.isEmpty && controller.isLoading) {
       body = const _ListSkeleton();
     } else if (breeds.isEmpty) {
-      body = const _Empty();
+      body = _Empty(onRetry: controller.retry);
     } else {
       // Список уже загружен: сбой повторной загрузки его не стирает,
       // и каталог остаётся читаемым — О2 и С6.
@@ -211,17 +211,43 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
+/// Источник ответил, но не знает ни одной породы.
+///
+/// Это не сбой, поэтому текст нейтральный. Но кнопка повтора нужна: без неё
+/// человек остаётся на экране, с которого нечего сделать.
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.onRetry});
+
+  final Future<void> Function() onRetry;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Text(
-        'Породы не найдены',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.pets_outlined,
+              size: 36,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Породы не найдены',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 19),
+              label: const Text('Повторить'),
+            ),
+          ],
         ),
       ),
     );
