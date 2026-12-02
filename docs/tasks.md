@@ -19,27 +19,31 @@
 
 ## 1. Тема
 
-- [ ] Токены цветов, отступов, радиусов одним файлом → `lib/theme/tokens.dart`
-- [ ] `ThemeData` светлая и тёмная: `ColorScheme.fromSeed` + перекрытие поверхностных ролей → `lib/theme/app_theme.dart`
-- [ ] Проверить обе темы на пустом экране до того, как появятся виджеты
+- [x] Токены цветов, отступов, радиусов одним файлом; `AppPalette.of(context)` для цветов, которым нет роли в `ColorScheme` → [tokens.dart](../lib/theme/tokens.dart)
+- [x] `ThemeData` светлая и тёмная: `ColorScheme.fromSeed` + перекрытие поверхностных ролей, 11 ролей `TextTheme`, темы `NavigationBar`, `SnackBar`, `FilledButton` → [app_theme.dart](../lib/theme/app_theme.dart)
+- [x] Вес вариативного Inter задаётся осью `wght` через `fontVariations` и дублируется в `fontWeight` → [app_theme.dart](../lib/theme/app_theme.dart)
+- [x] `main.dart`: `CatTinderApp`, `themeMode` системный (С8) → [main.dart](../lib/main.dart)
+- [~] Проверить обе темы глазами — временный `_ThemeCheck` в `main.dart`, удаляется в разделе 4
 
 ## 2. Слой данных
 
 ### 2.1 Конфигурация
-- [ ] `AppConfig` на `const String.fromEnvironment` — именно `const`, иначе молча вернётся значение по умолчанию → `lib/app_config.dart`
-- [ ] `baseUrl` с `defaultValue`, `apiKey` без: пустой ключ — это состояние О7, а не повод падать
+- [x] `AppConfig` на `const String.fromEnvironment` — именно `const`, иначе молча вернётся значение по умолчанию → [app_config.dart](../lib/app_config.dart)
+- [x] `baseUrl` с `defaultValue`, `apiKey` без: пустой ключ — это состояние О7, а не повод падать
 
 ### 2.2 Модели
-- [ ] `Breed.fromJson` — все поля nullable, пустые строки нормализуются в `null` → `lib/data/models/breed.dart`
-- [ ] `Cat` — изображение и порода в одном объекте (Р2); `breeds` парсится как `List?` → `?? const []`, никогда `json['breeds'][0]` → `lib/data/models/cat.dart`
+- [x] `asText`, `asRange`, `asCommaList`, `asMap` — нормализация JSON в одном месте для обеих моделей → [parsing.dart](../lib/data/models/parsing.dart)
+- [x] `Breed.fromJson` — обязательны только `id` и `name`, пустые строки нормализуются в `null`; уровней 1–5 в API нет → [breed.dart](../lib/data/models/breed.dart)
+- [x] `Cat` — изображение и порода в одном объекте (Р2); `breeds` может отсутствовать целиком, быть пустым или содержать породу → [cat.dart](../lib/data/models/cat.dart)
 
 ### 2.3 Ошибки
-- [ ] `FailureKind` и `AppFailure` с готовым текстом для пользователя, без текста исключения → `lib/data/app_failure.dart`
+- [x] `FailureKind` на шесть причин, `AppFailure` с `title` и `message` без текста исключения → [app_failure.dart](../lib/data/app_failure.dart)
 
 ### 2.4 Клиент API
-- [ ] `CatApiClient`: заголовок `x-api-key`, таймаут 10 с (Р5), единственное место, где живёт `http` → `lib/data/cat_api_client.dart`
-- [ ] Маппинг сбоёв в `AppFailure`: `SocketException` → нет сети, `TimeoutException` → таймаут, 401/403 → ключ, 5xx/429 → сервер, `FormatException` → данные
-- [ ] `randomCat()` и `breeds()` — два метода, больше ничего
+- [x] `CatApiClient`: заголовок `x-api-key` только при заданном ключе (Р13), таймаут 10 с (Р5), единственное место, где живёт `http` → [cat_api_client.dart](../lib/data/cat_api_client.dart)
+- [x] Маппинг сбоёв: `TimeoutException` → таймаут, `http.ClientException` → нет сети (хватает на web и Android), `ArgumentError` → нет сети, 401/403 → ключ, прочие коды → сервер, `FormatException` → данные
+- [x] `randomCat()` и `breeds()` — два метода, больше ничего; каталог сортируется по названию
+- [x] Проверено на живом API: с ключом, без ключа, с неверным ключом, с недостижимым хостом
 
 ## 3. Состояние
 
