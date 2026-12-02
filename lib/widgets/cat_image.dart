@@ -24,6 +24,14 @@ class CatImage extends StatelessWidget {
       fit: fit,
       width: double.infinity,
       height: double.infinity,
+      // Нужно только для разработки в браузере. CDN, на котором лежат фото
+      // котов, не отдаёт заголовок Access-Control-Allow-Origin, а рендерер
+      // CanvasKit читает пиксели через fetch — браузер такое чтение
+      // запрещает, и картинка не рисуется совсем. Этот режим при неудаче
+      // fetch отрисовывает фото обычным элементом <img>, которому
+      // same-origin policy не мешает. На Android параметр не влияет ни на
+      // что: там CORS не существует. Удаляется вместе с web/ (см. Р14).
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       // Плавное появление убирает рывок при подстановке уже закэшированного
       // кадра и заметно смягчает переход между котами.
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
