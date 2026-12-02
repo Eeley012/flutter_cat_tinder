@@ -47,46 +47,49 @@
 
 ## 3. Состояние
 
-- [ ] `SwipeController extends ChangeNotifier`: текущий кот, счётчик, префетч следующего, флаг «действие выполняется» → `lib/features/swipe/swipe_controller.dart`
-- [ ] `like()` и `skip()` — **один** общий путь для кнопки и жеста (С2, С3); guard на входе (С4)
-- [ ] `BreedsController extends ChangeNotifier`: список пород, загружается один раз, кэшируется, при ошибке прежний список не стирается (С6) → `lib/features/breeds/breeds_controller.dart`
-- [ ] Оба контроллера провайдятся **выше** `NavigationBar` и навигации (Р1) → `lib/main.dart`
+- [x] `SwipeController extends ChangeNotifier`: текущий кот, счётчик, префетч следующего, флаг `isActing` → [swipe_controller.dart](../lib/features/swipe/swipe_controller.dart)
+- [x] `like()` и `skip()` ведут в один приватный `_act` (С2, С3); guard на входе (С4)
+- [x] `_notify()` вместо `notifyListeners()` — аналог `mounted` для контроллера (О9)
+- [x] `BreedsController`: `loadOnce()` работает только в первый раз, при сбое прежний список не стирается (С6) → [breeds_controller.dart](../lib/features/breeds/breeds_controller.dart)
+- [x] Оба контроллера провайдятся **выше** `MaterialApp`, то есть выше `Navigator` и вкладок (Р1) → [main.dart](../lib/main.dart)
 
 ## 4. Главный экран
 
-- [ ] `HomeShell`: `NavigationBar`, две вкладки, `breeds_tab` → `lib/home_shell.dart`
-- [ ] Компактная строка сверху: заголовок + чип счётчика `like_counter` → `lib/features/swipe/swipe_screen.dart`
-- [ ] `CatCard`: фото, скрим, название породы, метки `cat_card` и `cat_breed_name` → `lib/features/swipe/cat_card.dart`
-- [ ] Карточка-подложка под текущей (видна следующая)
-- [ ] Жест: следование за пальцем, наклон, улёт после порога → `lib/features/swipe/swipe_gesture.dart`
-- [ ] Кнопки `like_button` и `dislike_button`, та же анимация, что у жеста → `lib/features/swipe/action_buttons.dart`
-- [ ] Вибрация на лайке, анимация цифры счётчика
-- [ ] Проверить С4 вручную: десять быстрых тапов → +1 к счётчику, один переход
+- [x] `HomeShell`: `NavigationBar`, две вкладки в `IndexedStack`, метка `breeds_tab` → [home_shell.dart](../lib/home_shell.dart)
+- [x] Компактная строка сверху: заголовок + чип счётчика `like_counter` с анимацией цифры → [swipe_screen.dart](../lib/features/swipe/swipe_screen.dart)
+- [x] `CatCard`: фото, затемнение, название породы, метки `cat_card` и `cat_breed_name`; при отсутствии ключа подпись про ключ (Р13) → [cat_card.dart](../lib/features/swipe/cat_card.dart)
+- [x] Карточка-подложка под текущей
+- [x] Жест: следование за пальцем, наклон до 16°, улёт после порога 28% ширины либо по скорости, упругий возврат → [swipe_deck.dart](../lib/features/swipe/swipe_deck.dart)
+- [x] Кнопки `like_button` и `dislike_button` вызывают тот же `_fling`, что и жест → [swipe_deck.dart](../lib/features/swipe/swipe_deck.dart)
+- [x] Подсказка-значок поверх карточки по мере увода в сторону
+- [x] Вибрация на лайке (`HapticFeedback.lightImpact`, без await)
+- [~] Проверить С4 вручную: десять быстрых тапов → +1 к счётчику, один переход
 
 ## 5. Детали кота
 
-- [ ] Экран: то же изображение, полная информация о породе (С5) → `lib/features/cat_detail/cat_detail_screen.dart`
-- [ ] Кот передаётся объектом, повторный запрос не делается
-- [ ] Проверить: Back не меняет кота и не сбрасывает счётчик
+- [x] Экран: то же изображение, характеристики, описание, история (С5) → [cat_detail_screen.dart](../lib/features/cat_detail/cat_detail_screen.dart)
+- [x] Кот передаётся готовым объектом, повторного запроса нет, поэтому у экрана нет ни загрузки, ни ошибки
+- [~] Проверить: Back не меняет кота и не сбрасывает счётчик
 
 ## 6. Каталог пород
 
-- [ ] Список плиток: миниатюра, название, происхождение → `lib/features/breeds/breeds_screen.dart`
-- [ ] Скелетон списка на загрузке, ошибка с повтором
-- [ ] Проверить: переключение вкладок туда-обратно не перезагружает список
+- [x] Список плиток: миниатюра, название, происхождение; у 41 породы без картинки — первая буква названия → [breeds_screen.dart](../lib/features/breeds/breeds_screen.dart)
+- [x] Скелетон списка на загрузке, сбой с повтором, пустой каталог отдельным состоянием
+- [~] Проверить: переключение вкладок туда-обратно не перезагружает список
 
 ## 7. Детали породы
 
-- [ ] Описание и минимум четыре характеристики (С7) → `lib/features/breeds/breed_detail_screen.dart`
-- [ ] Пустые поля скрываются целиком, «null» на экране не появляется
+- [x] Описание, история и до пяти характеристик (С7) → [breed_detail_screen.dart](../lib/features/breeds/breed_detail_screen.dart)
+- [x] `BreedFacts` — один виджет на оба экрана деталей; разница между ними получается из nullable-полей сама → [breed_facts.dart](../lib/widgets/breed_facts.dart)
+- [x] Пустые поля скрываются целиком, «null» на экране не появляется
 
 ## 8. Надёжность
 
-- [ ] `ErrorView`: иконка, текст, `retry_button` — один виджет на все экраны → `lib/widgets/error_view.dart`
-- [ ] `Skeleton` для карточки и списка → `lib/widgets/skeleton.dart`
-- [ ] О6: кот без породы — плашка вместо названия, детали недоступны
-- [ ] О7: пустой и неверный ключ — **отдельные** сообщения, не путаются с О6
-- [ ] `CatImage` — единственный виджет, через который идут все картинки: `loadingBuilder` и `errorBuilder` (Р4, О8) → `lib/widgets/cat_image.dart`
+- [x] `ErrorView`: иконка под причину, заголовок, пояснение, `retry_button` — один виджет на все экраны → [error_view.dart](../lib/widgets/error_view.dart)
+- [x] `Skeleton` с пульсацией, для карточки и для списка → [skeleton.dart](../lib/widgets/skeleton.dart)
+- [x] О6: кот без породы — плашка вместо названия, «Подробнее» и переход в детали недоступны
+- [x] О7: пустой и неверный ключ — отдельные сообщения, не путаются с О6 (Р13)
+- [x] `CatImage` — единственный виджет, через который идут все картинки: `loadingBuilder`, `errorBuilder`, плавное появление (Р4, О8) → [cat_image.dart](../lib/widgets/cat_image.dart)
 - [ ] О9: пройти по коду и убедиться, что `BuildContext` после `await` не используется; `flutter analyze` ловит это линтом
 - [ ] Прогнать О1–О9 по рецептам из [quality-gates.md](quality-gates.md)
 
