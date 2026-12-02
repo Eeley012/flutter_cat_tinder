@@ -27,3 +27,19 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
+
+# Иконки генерируются из assets/icon один раз командой
+# `dart run flutter_launcher_icons`. Сами PNG в assets приложения не
+# объявлены намеренно: они нужны генератору, а не приложению в рантайме,
+# и попадать в APK им незачем.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  web:
+    generate: false
+  image_path: assets/icon/app_icon.png
+  # Adaptive-иконка: Android накладывает маску и обрезает внешнюю треть
+  # холста, поэтому передний план нарисован с запасом по краям.
+  adaptive_icon_background: '#B04630'
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  min_sdk_android: 21

@@ -98,15 +98,15 @@
 
 ## 9. Доступность и узкий экран
 
-- [ ] Все семь меток из `spec.md` на месте: `Semantics(identifier:)` + одноимённый `Key`
-- [ ] `aria`-аналоги: `tooltip`/`semanticLabel` у кнопок-иконок
+- [x] Все семь меток на месте, проверено построчным поиском: у каждой есть и `Semantics(identifier:)`, и одноимённый `Key`
+- [x] Кнопки-иконки несут `Semantics(label:)`: «Лайк», «Пропустить», «Назад»; счётчик читается как «Лайков: N`»
 - [ ] Проверка на 320 dp: перенос названия породы, `Wrap` у чипов, сетка характеристик в одну колонку
 - [ ] `SafeArea` у карточки и нижней панели
 
 ## 10. Иконка и сборка
 
-- [ ] Иконка 1024×1024 → `assets/icon/app_icon.png`
-- [ ] `flutter_launcher_icons` настроен, `dart run flutter_launcher_icons` выполнен
+- [x] Иконка: силуэт кота на акцентном фоне, нос сердечком → `assets/icon/app_icon.png` и `app_icon_foreground.png`, SVG-исходники вне репозитория
+- [x] `flutter_launcher_icons` настроен в [pubspec.yaml](../pubspec.yaml), сгенерированы пять плотностей mipmap, adaptive-иконка и `colors.xml`
 - [ ] `flutter build apk --release --dart-define-from-file=config.json` проходит
 - [ ] Проверка на реальном устройстве или эмуляторе
 
