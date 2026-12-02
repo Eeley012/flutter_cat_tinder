@@ -1,0 +1,109 @@
+# Чеклист реализации
+
+Рабочий список. Галочки и ссылки на файлы проставляются вместе с кодом, одним изменением, — чтобы по нему можно было пройтись при ревью и при написании README.
+Ссылки ведут на файл, а не на строку: номера строк протухают через два коммита.
+
+Обозначения: `[ ]` не начато · `[~]` в работе · `[x]` готово и проверено · ⚠️ находка ревью, см. [quality-gates.md](quality-gates.md)
+
+---
+
+## 0. Каркас
+
+- [ ] `flutter create . --platforms=android,web --org com.eeley012 --project-name flutter_cat_tinder` (Р9, Р11)
+- [ ] Вычистить остатки шаблона: демо-счётчик из `main.dart`, комментарии-подсказки, `test/widget_test.dart`
+- [ ] `analysis_options.yaml`: `flutter_lints` + `use_build_context_synchronously`, `prefer_const_constructors`, `always_declare_return_types` → [analysis_options.yaml](../analysis_options.yaml)
+- [ ] Зависимости в `pubspec.yaml`: `http`, `provider`, `cached_network_image`; dev — `flutter_lints`, `flutter_launcher_icons` → [pubspec.yaml](../pubspec.yaml)
+- [ ] Шрифт Inter ассетом, два начертания + файл лицензии OFL (Р12) → `assets/fonts/`
+
+## 1. Тема
+
+- [ ] Токены цветов, отступов, радиусов одним файлом → `lib/theme/tokens.dart`
+- [ ] `ThemeData` светлая и тёмная: `ColorScheme.fromSeed` + перекрытие поверхностных ролей → `lib/theme/app_theme.dart`
+- [ ] Проверить обе темы на пустом экране до того, как появятся виджеты
+
+## 2. Слой данных
+
+### 2.1 Конфигурация
+- [ ] `AppConfig` на `const String.fromEnvironment` — именно `const`, иначе молча вернётся значение по умолчанию → `lib/app_config.dart`
+- [ ] `baseUrl` с `defaultValue`, `apiKey` без: пустой ключ — это состояние О7, а не повод падать
+
+### 2.2 Модели
+- [ ] `Breed.fromJson` — все поля nullable, пустые строки нормализуются в `null` → `lib/data/models/breed.dart`
+- [ ] `Cat` — изображение и порода в одном объекте (Р2); `breeds` парсится как `List?` → `?? const []`, никогда `json['breeds'][0]` → `lib/data/models/cat.dart`
+
+### 2.3 Ошибки
+- [ ] `FailureKind` и `AppFailure` с готовым текстом для пользователя, без текста исключения → `lib/data/app_failure.dart`
+
+### 2.4 Клиент API
+- [ ] `CatApiClient`: заголовок `x-api-key`, таймаут 10 с (Р5), единственное место, где живёт `http` → `lib/data/cat_api_client.dart`
+- [ ] Маппинг сбоёв в `AppFailure`: `SocketException` → нет сети, `TimeoutException` → таймаут, 401/403 → ключ, 5xx/429 → сервер, `FormatException` → данные
+- [ ] `randomCat()` и `breeds()` — два метода, больше ничего
+
+## 3. Состояние
+
+- [ ] `SwipeController extends ChangeNotifier`: текущий кот, счётчик, префетч следующего, флаг «действие выполняется» → `lib/features/swipe/swipe_controller.dart`
+- [ ] `like()` и `skip()` — **один** общий путь для кнопки и жеста (С2, С3); guard на входе (С4)
+- [ ] `BreedsController extends ChangeNotifier`: список пород, загружается один раз, кэшируется, при ошибке прежний список не стирается (С6) → `lib/features/breeds/breeds_controller.dart`
+- [ ] Оба контроллера провайдятся **выше** `NavigationBar` и навигации (Р1) → `lib/main.dart`
+
+## 4. Главный экран
+
+- [ ] `HomeShell`: `NavigationBar`, две вкладки, `breeds_tab` → `lib/home_shell.dart`
+- [ ] Компактная строка сверху: заголовок + чип счётчика `like_counter` → `lib/features/swipe/swipe_screen.dart`
+- [ ] `CatCard`: фото, скрим, название породы, метки `cat_card` и `cat_breed_name` → `lib/features/swipe/cat_card.dart`
+- [ ] Карточка-подложка под текущей (видна следующая)
+- [ ] Жест: следование за пальцем, наклон, улёт после порога → `lib/features/swipe/swipe_gesture.dart`
+- [ ] Кнопки `like_button` и `dislike_button`, та же анимация, что у жеста → `lib/features/swipe/action_buttons.dart`
+- [ ] Вибрация на лайке, анимация цифры счётчика
+- [ ] Проверить С4 вручную: десять быстрых тапов → +1 к счётчику, один переход
+
+## 5. Детали кота
+
+- [ ] Экран: то же изображение, полная информация о породе (С5) → `lib/features/cat_detail/cat_detail_screen.dart`
+- [ ] Кот передаётся объектом, повторный запрос не делается
+- [ ] Проверить: Back не меняет кота и не сбрасывает счётчик
+
+## 6. Каталог пород
+
+- [ ] Список плиток: миниатюра, название, происхождение → `lib/features/breeds/breeds_screen.dart`
+- [ ] Скелетон списка на загрузке, ошибка с повтором
+- [ ] Проверить: переключение вкладок туда-обратно не перезагружает список
+
+## 7. Детали породы
+
+- [ ] Описание и минимум четыре характеристики (С7) → `lib/features/breeds/breed_detail_screen.dart`
+- [ ] Пустые поля скрываются целиком, «null» на экране не появляется
+
+## 8. Надёжность
+
+- [ ] `ErrorView`: иконка, текст, `retry_button` — один виджет на все экраны → `lib/widgets/error_view.dart`
+- [ ] `Skeleton` для карточки и списка → `lib/widgets/skeleton.dart`
+- [ ] О6: кот без породы — плашка вместо названия, детали недоступны
+- [ ] О7: пустой и неверный ключ — **отдельные** сообщения, не путаются с О6
+- [ ] О8: `cached_network_image` с `errorWidget`
+- [ ] О9: пройти по коду и убедиться, что `BuildContext` после `await` не используется; `flutter analyze` ловит это линтом
+- [ ] Прогнать О1–О9 по рецептам из [quality-gates.md](quality-gates.md)
+
+## 9. Доступность и узкий экран
+
+- [ ] Все семь меток из `spec.md` на месте: `Semantics(identifier:)` + одноимённый `Key`
+- [ ] `aria`-аналоги: `tooltip`/`semanticLabel` у кнопок-иконок
+- [ ] Проверка на 320 dp: перенос названия породы, `Wrap` у чипов, сетка характеристик в одну колонку
+- [ ] `SafeArea` у карточки и нижней панели
+
+## 10. Иконка и сборка
+
+- [ ] Иконка 1024×1024 → `assets/icon/app_icon.png`
+- [ ] `flutter_launcher_icons` настроен, `dart run flutter_launcher_icons` выполнен
+- [ ] `flutter build apk --release --dart-define-from-file=config.json` проходит
+- [ ] Проверка на реальном устройстве или эмуляторе
+
+## 11. Релиз
+
+- [ ] Удалить `web/` (Р9)
+- [ ] Финальная чистка: ни одного неиспользуемого файла, класса, зависимости; ни одного закомментированного блока
+- [ ] Скриншоты всех экранов в обеих темах + состояние ошибки
+- [ ] README: описание, реализованный функционал, известные проблемы, скриншоты, ссылка на APK, команда запуска и выполненные проверки, устройство приложения. **Раздел «Устройство приложения» пишет автор, не агент**
+- [ ] Журнал gates заполнен, находки ревью записаны
+- [ ] Тег и GitHub Release с APK на релизном коммите — делает автор
+- [ ] Проверить доступ к репозиторию, медиа и Release из инкогнито
