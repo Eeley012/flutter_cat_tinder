@@ -9,11 +9,13 @@
 
 ## 0. Каркас
 
-- [ ] `flutter create . --platforms=android,web --org com.eeley012 --project-name flutter_cat_tinder` (Р9, Р11)
-- [ ] Вычистить остатки шаблона: демо-счётчик из `main.dart`, комментарии-подсказки, `test/widget_test.dart`
-- [ ] `analysis_options.yaml`: `flutter_lints` + `use_build_context_synchronously`, `prefer_const_constructors`, `always_declare_return_types` → [analysis_options.yaml](../analysis_options.yaml)
-- [ ] Зависимости в `pubspec.yaml`: `http`, `provider`, `cached_network_image`; dev — `flutter_lints`, `flutter_launcher_icons` → [pubspec.yaml](../pubspec.yaml)
-- [ ] Шрифт Inter ассетом, два начертания + файл лицензии OFL (Р12) → `assets/fonts/`
+- [x] `flutter create . --platforms=android,web --org com.eeley012 --project-name flutter_cat_tinder --empty` (Р9, Р11)
+- [x] Вычистить остатки шаблона: `--empty` не создал ни демо-счётчика, ни `test/`; заменён шаблонный README, убраны TODO-подсказки из [build.gradle.kts](../android/app/build.gradle.kts)
+- [x] `applicationId` → `com.eeley012.cattinder`, `android:label` → «Кототиндер» → [AndroidManifest.xml](../android/app/src/main/AndroidManifest.xml)
+- [x] `analysis_options.yaml`: `flutter_lints`, `strict-casts`, `strict-raw-types` + 7 правил → [analysis_options.yaml](../analysis_options.yaml)
+- [x] Зависимости: `http`, `provider`; dev — `flutter_lints`, `flutter_launcher_icons`; `flutter_test` и `cached_network_image` убраны как неиспользуемые → [pubspec.yaml](../pubspec.yaml)
+- [x] Шрифт Inter ассетом + лицензия OFL (Р12) → `assets/fonts/`
+- [x] G1 и G2 пройдены
 
 ## 1. Тема
 
@@ -80,7 +82,7 @@
 - [ ] `Skeleton` для карточки и списка → `lib/widgets/skeleton.dart`
 - [ ] О6: кот без породы — плашка вместо названия, детали недоступны
 - [ ] О7: пустой и неверный ключ — **отдельные** сообщения, не путаются с О6
-- [ ] О8: `cached_network_image` с `errorWidget`
+- [ ] `CatImage` — единственный виджет, через который идут все картинки: `loadingBuilder` и `errorBuilder` (Р4, О8) → `lib/widgets/cat_image.dart`
 - [ ] О9: пройти по коду и убедиться, что `BuildContext` после `await` не используется; `flutter analyze` ловит это линтом
 - [ ] Прогнать О1–О9 по рецептам из [quality-gates.md](quality-gates.md)
 

@@ -1,0 +1,29 @@
+name: flutter_cat_tinder
+description: "Кототиндер: случайные коты, лайки и пропуски, каталог пород. Данные — TheCatAPI."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Сеть. http вместо dio — см. решение Р3 в docs/spec.md
+  http: ^1.0.0
+  # Состояние поднимается выше навигации — см. Р1
+  provider: ^6.0.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.0
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    # Один вариативный файл вместо двух статических: upstream отдаёт только его.
+    # Ось wght покрывает все нужные начертания, fontWeight работает как обычно.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
