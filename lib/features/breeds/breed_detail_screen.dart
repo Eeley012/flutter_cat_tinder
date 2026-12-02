@@ -16,7 +16,6 @@ class BreedDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = AppPalette.of(context);
     final origin = breed.origin;
     final imageUrl = breed.imageUrl;
 
@@ -64,15 +63,10 @@ class BreedDetailScreen extends StatelessWidget {
                 AppSpacing.lg,
                 0,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: palette.border),
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                  ),
-                  child: SizedBox(height: 196, child: CatImage(url: imageUrl)),
-                ),
+              child: CatPhoto(
+                url: imageUrl,
+                aspectRatio: breed.imageAspectRatio,
+                maxHeight: 340,
               ),
             ),
           Padding(

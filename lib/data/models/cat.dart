@@ -7,7 +7,12 @@ import 'parsing.dart';
 /// вместе, показать фото одного кота с названием породы другого структурно
 /// невозможно — для этого пришлось бы сначала разобрать объект на части.
 class Cat {
-  const Cat({required this.id, required this.imageUrl, this.breed});
+  const Cat({
+    required this.id,
+    required this.imageUrl,
+    this.imageAspectRatio,
+    this.breed,
+  });
 
   /// Бросает [FormatException], если в ответе нет `id` или `url`: без
   /// картинки показывать нечего, и это ошибка данных, а не пустой экран.
@@ -26,11 +31,19 @@ class Cat {
         ? breeds.first
         : null;
 
-    return Cat(id: id, imageUrl: imageUrl, breed: _breedOrNull(first));
+    return Cat(
+      id: id,
+      imageUrl: imageUrl,
+      imageAspectRatio: asAspectRatio(json['width'], json['height']),
+      breed: _breedOrNull(first),
+    );
   }
 
   final String id;
   final String imageUrl;
+
+  /// Настоящие пропорции фото: нужны, чтобы показать его без обрезки.
+  final double? imageAspectRatio;
 
   /// `null` означает, что порода не указана, — состояние О6.
   final Breed? breed;

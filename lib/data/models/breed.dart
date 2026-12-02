@@ -21,6 +21,7 @@ class Breed {
     this.weightKg,
     this.heightCm,
     this.imageUrl,
+    this.imageAspectRatio,
     this.temperament = const [],
   });
 
@@ -44,6 +45,10 @@ class Breed {
       weightKg: asRange(asMap(json['weight'])?['metric']),
       heightCm: asRange(asMap(json['height'])?['metric']),
       imageUrl: asText(asMap(json['image'])?['url']),
+      imageAspectRatio: asAspectRatio(
+        asMap(json['image'])?['width'],
+        asMap(json['image'])?['height'],
+      ),
       temperament: asCommaList(json['temperament']),
     );
   }
@@ -69,6 +74,10 @@ class Breed {
 
   /// Изображение для плитки каталога. `null` у 41 породы из 107.
   final String? imageUrl;
+
+  /// Настоящие пропорции [imageUrl]: нужны, чтобы показать фото без обрезки.
+  /// В каталоге встречается от 0.63 до 1.93.
+  final double? imageAspectRatio;
 
   final List<String> temperament;
 }

@@ -57,6 +57,10 @@ class _SwipeDeckState extends State<SwipeDeck>
   static const _thresholdFraction = 0.28;
   static const _velocityThreshold = 700.0;
 
+  /// Карточка не растягивается бесконечно: на широком окне она превратилась
+  /// бы в низкую полосу, и фото пришлось бы резать по вертикали.
+  static const _maxCardWidth = 420.0;
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +75,11 @@ class _SwipeDeckState extends State<SwipeDeck>
     super.dispose();
   }
 
-  double get _width => MediaQuery.sizeOf(context).width;
+  /// Ширина, от которой считаются порог свайпа и наклон. Привязана к
+  /// карточке, а не к экрану: иначе на широком окне пришлось бы тащить
+  /// карточку дальше, чем она сама по размеру.
+  double get _cardWidth =>
+      MediaQuery.sizeOf(context).width.clamp(0.0, _maxCardWidth);
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (widget.controller.isActing) return;
@@ -80,7 +88,7 @@ class _SwipeDeckState extends State<SwipeDeck>
 
   void _onDragEnd(DragEndDetails details) {
     final velocity = details.velocity.pixelsPerSecond.dx;
-    final passed = _drag.dx.abs() > _width * _thresholdFraction;
+    final passed = _drag.dx.abs() > _cardWidth * _thresholdFraction;
     final flung = velocity.abs() > _velocityThreshold;
     if (passed || flung) {
       _fling(right: (passed ? _drag.dx : velocity) > 0);
@@ -140,7 +148,7 @@ class _SwipeDeckState extends State<SwipeDeck>
   }
 
   /// Наклон пропорционален смещению: до 16 градусов на краю экрана.
-  double _angleFor(double dx) => (dx / _width) * 0.28;
+  double _angleFor(double dx) => (dx / _cardWidth) * 0.28;
 
   @override
   Widget build(BuildContext context) {
@@ -150,31 +158,34 @@ class _SwipeDeckState extends State<SwipeDeck>
     return Column(
       children: [
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Stack(
-              children: [
-                const _BackingCard(),
-                if (cat != null)
-                  _DraggableCard(
-                    cat: cat,
-                    offset: _drag,
-                    angle: _angleFor(_drag.dx),
-                    progress: (_drag.dx / (_width * _thresholdFraction)).clamp(
-                      -1.0,
-                      1.0,
-                    ),
-                    apiKeyMissing: controller.isApiKeyMissing,
-                    onTap: cat.hasBreed
-                        ? () => widget.onOpenDetails(cat)
-                        : null,
-                    onDragUpdate: _onDragUpdate,
-                    onDragEnd: _onDragEnd,
-                  )
-                else
-                  const Positioned.fill(child: Skeleton.card()),
-                if (_flying != null) _buildFlying(_flying!),
-              ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxCardWidth),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Stack(
+                  children: [
+                    const _BackingCard(),
+                    if (cat != null)
+                      _DraggableCard(
+                        cat: cat,
+                        offset: _drag,
+                        angle: _angleFor(_drag.dx),
+                        progress: (_drag.dx / (_cardWidth * _thresholdFraction))
+                            .clamp(-1.0, 1.0),
+                        apiKeyMissing: controller.isApiKeyMissing,
+                        onTap: cat.hasBreed
+                            ? () => widget.onOpenDetails(cat)
+                            : null,
+                        onDragUpdate: _onDragUpdate,
+                        onDragEnd: _onDragEnd,
+                      )
+                    else
+                      const Positioned.fill(child: Skeleton.card()),
+                    if (_flying != null) _buildFlying(_flying!),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -193,7 +204,7 @@ class _SwipeDeckState extends State<SwipeDeck>
       builder: (context, child) {
         final t = Curves.easeOutCubic.transform(_fly.value);
         final target = Offset(
-          (_flyingRight ? 1 : -1) * _width * 1.35,
+          (_flyingRight ? 1 : -1) * _cardWidth * 1.6,
           _flyFrom.dy - 60,
         );
         final offset = Offset(

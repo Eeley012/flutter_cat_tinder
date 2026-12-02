@@ -33,3 +33,26 @@ List<String> asCommaList(Object? value) {
 /// Вложенный объект или `null`: так приходят `weight`, `height` и `image`.
 Map<String, dynamic>? asMap(Object? value) =>
     value is Map<String, dynamic> ? value : null;
+
+/// Отношение ширины к высоте изображения.
+///
+/// API сообщает размеры и у кота, и у картинки породы, поэтому форму блока
+/// под фото можно взять настоящую, а не угаданную: тогда кадр не приходится
+/// обрезать совсем. `null`, если размеров нет или они бессмысленные.
+double? asAspectRatio(Object? width, Object? height) {
+  final w = asPositiveNumber(width);
+  final h = asPositiveNumber(height);
+  if (w == null || h == null) return null;
+  return w / h;
+}
+
+double? asPositiveNumber(Object? value) {
+  final number = switch (value) {
+    final int v => v.toDouble(),
+    final double v => v,
+    final String v => double.tryParse(v.trim()),
+    _ => null,
+  };
+  if (number == null || number <= 0 || !number.isFinite) return null;
+  return number;
+}

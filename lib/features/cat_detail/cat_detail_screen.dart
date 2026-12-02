@@ -18,7 +18,6 @@ class CatDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final palette = AppPalette.of(context);
     final breed = cat.breed;
 
     return Scaffold(
@@ -34,18 +33,10 @@ class CatDetailScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: palette.border),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                ),
-                child: SizedBox(
-                  height: 268,
-                  child: CatImage(url: cat.imageUrl),
-                ),
-              ),
+            child: CatPhoto(
+              url: cat.imageUrl,
+              aspectRatio: cat.imageAspectRatio,
+              maxHeight: 380,
             ),
           ),
           Padding(
