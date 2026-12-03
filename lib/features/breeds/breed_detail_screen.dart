@@ -28,7 +28,12 @@ class BreedDetailScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        // Нижний отступ учитывает системную панель навигации: Android 15+
+        // рисует содержимое под ней, и без этого последние строки текста
+        // остаются нечитаемыми даже при прокрутке до упора.
+        padding: EdgeInsets.only(
+          bottom: AppSpacing.xxl + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl - 4),
@@ -46,7 +51,11 @@ class BreedDetailScreen extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
-                      Text(origin, style: theme.textTheme.bodySmall),
+                      // Expanded, а не голый Text: на узком экране длинное название
+                      // страны иначе выдавило бы строку за край.
+                      Expanded(
+                        child: Text(origin, style: theme.textTheme.bodySmall),
+                      ),
                     ],
                   ),
                 ],

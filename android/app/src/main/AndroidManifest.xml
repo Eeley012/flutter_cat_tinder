@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Шаблон Flutter объявляет INTERNET только в debug-манифесте, для
+         hot reload. Без этой строки release-сборка не имеет доступа к сети
+         вообще: приложение ставится, запускается и показывает «Нет
+         соединения» навсегда. В браузере и в debug-запуске дефект не виден. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="Кототиндер"
         android:name="${applicationName}"

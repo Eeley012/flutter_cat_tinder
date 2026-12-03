@@ -29,7 +29,12 @@ class CatDetailScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        // Нижний отступ учитывает системную панель навигации: Android 15+
+        // рисует содержимое под ней, и без этого последние строки текста
+        // остаются нечитаемыми даже при прокрутке до упора.
+        padding: EdgeInsets.only(
+          bottom: AppSpacing.xxl + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

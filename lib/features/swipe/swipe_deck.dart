@@ -154,6 +154,9 @@ class _SwipeDeckState extends State<SwipeDeck>
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final cat = controller.cat;
+    // Локальная копия: поле класса не повышается до ненулевого
+    // типа, и пришлось бы ставить восклицательный знак.
+    final flying = _flying;
 
     return Column(
       children: [
@@ -182,7 +185,7 @@ class _SwipeDeckState extends State<SwipeDeck>
                       )
                     else
                       const Positioned.fill(child: Skeleton.card()),
-                    if (_flying != null) _buildFlying(_flying!),
+                    if (flying != null) _buildFlying(flying),
                   ],
                 ),
               ),
@@ -424,6 +427,15 @@ class _RoundButton extends StatelessWidget {
   final Color iconColor;
   final double iconSize;
 
+  /// Публичное поле не повышается до ненулевого типа, поэтому цвет
+  /// обводки вычисляется через локальную переменную, а не через `!`.
+  BorderSide get _side {
+    final color = border;
+    return color == null
+        ? BorderSide.none
+        : BorderSide(color: color, width: 1.5);
+  }
+
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null;
@@ -436,11 +448,7 @@ class _RoundButton extends StatelessWidget {
         height: AppSizes.actionButton,
         child: Material(
           color: background,
-          shape: CircleBorder(
-            side: border == null
-                ? BorderSide.none
-                : BorderSide(color: border!, width: 1.5),
-          ),
+          shape: CircleBorder(side: _side),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
