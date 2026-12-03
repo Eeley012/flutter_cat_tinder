@@ -35,8 +35,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  web:
-    generate: false
   image_path: assets/icon/app_icon.png
   # Adaptive-иконка: Android накладывает маску и обрезает внешнюю треть
   # холста, поэтому передний план нарисован с запасом по краям.
