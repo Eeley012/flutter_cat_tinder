@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Прямоугольник-заглушка на месте будущего содержимого.
-///
-/// Скелетон, а не спиннер в пустоте: он показывает, где что появится, и
-/// экран не прыгает, когда данные приходят. Пульсация даёт понять, что
-/// загрузка идёт, не отвлекая от самого экрана.
 class Skeleton extends StatefulWidget {
   const Skeleton({
     this.width,
@@ -15,7 +10,6 @@ class Skeleton extends StatefulWidget {
     super.key,
   });
 
-  /// Заглушка карточки кота: занимает всё доступное место.
   const Skeleton.card({super.key})
     : width = double.infinity,
       height = double.infinity,

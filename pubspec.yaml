@@ -9,9 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Сеть. http вместо dio — см. решение Р3 в docs/spec.md
   http: ^1.0.0
-  # Состояние поднимается выше навигации — см. Р1
   provider: ^6.0.0
 
 dev_dependencies:
@@ -22,22 +20,16 @@ flutter:
   uses-material-design: true
 
   fonts:
-    # Один вариативный файл вместо двух статических: upstream отдаёт только его.
-    # Ось wght покрывает все нужные начертания, fontWeight работает как обычно.
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
 
-# Иконки генерируются из assets/icon один раз командой
-# `dart run flutter_launcher_icons`. Сами PNG в assets приложения не
-# объявлены намеренно: они нужны генератору, а не приложению в рантайме,
-# и попадать в APK им незачем.
+# Иконки генерирует `dart run flutter_launcher_icons`. PNG намеренно не
+# объявлены в assets: они нужны только генератору, в APK им незачем.
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: assets/icon/app_icon.png
-  # Adaptive-иконка: Android накладывает маску и обрезает внешнюю треть
-  # холста, поэтому передний план нарисован с запасом по краям.
   adaptive_icon_background: '#B04630'
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
   min_sdk_android: 21

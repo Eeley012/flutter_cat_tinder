@@ -9,11 +9,6 @@ import '../../widgets/skeleton.dart';
 import 'cat_card.dart';
 import 'swipe_controller.dart';
 
-/// Карточка кота с жестом, кнопками действий и анимацией улёта.
-///
-/// Жест и кнопки живут в одном виджете намеренно. Оба вызывают один и тот же
-/// [_fling], поэтому «кнопка и жест дают одинаковый результат» (С2, С3) — это
-/// свойство устройства кода, а не то, что нужно поддерживать вручную.
 class SwipeDeck extends StatefulWidget {
   const SwipeDeck({
     required this.controller,
@@ -30,17 +25,12 @@ class SwipeDeck extends StatefulWidget {
 
 class _SwipeDeckState extends State<SwipeDeck>
     with SingleTickerProviderStateMixin {
-  /// Смещение карточки, пока её тянут пальцем.
   Offset _drag = Offset.zero;
 
-  /// Кот, который сейчас улетает. Пока он здесь, под ним уже виден
-  /// следующий: так переход читается как «этого пролистали», а не как
-  /// подмена картинки на месте.
   Cat? _flying;
   Offset _flyFrom = Offset.zero;
   bool _flyingRight = false;
 
-  /// Откуда возвращается карточка, которую отпустили не доведя до порога.
   Offset? _snapFrom;
 
   late final AnimationController _fly = AnimationController(
@@ -53,12 +43,8 @@ class _SwipeDeckState extends State<SwipeDeck>
     duration: const Duration(milliseconds: 220),
   );
 
-  /// Доля ширины, после которой отпускание означает действие, а не возврат.
   static const _thresholdFraction = 0.28;
   static const _velocityThreshold = 700.0;
-
-  /// Карточка не растягивается бесконечно: на широком окне она превратилась
-  /// бы в низкую полосу, и фото пришлось бы резать по вертикали.
   static const _maxCardWidth = 420.0;
 
   @override
@@ -75,9 +61,6 @@ class _SwipeDeckState extends State<SwipeDeck>
     super.dispose();
   }
 
-  /// Ширина, от которой считаются порог свайпа и наклон. Привязана к
-  /// карточке, а не к экрану: иначе на широком окне пришлось бы тащить
-  /// карточку дальше, чем она сама по размеру.
   double get _cardWidth =>
       MediaQuery.sizeOf(context).width.clamp(0.0, _maxCardWidth);
 
@@ -97,14 +80,12 @@ class _SwipeDeckState extends State<SwipeDeck>
     }
   }
 
-  /// Единственный путь действия: сюда приходят и жест, и обе кнопки.
   Future<void> _fling({required bool right}) async {
     final cat = widget.controller.cat;
     // Вторая защита поверх контроллерной: без неё быстрые нажатия успевали
-    // бы запустить вторую анимацию, даже если лайк учтён один раз.
+    // бы запустить вторую анимацию.
     if (cat == null || widget.controller.isActing || _flying != null) return;
 
-    // Вибрация не ждётся: иначе анимация стартовала бы с задержкой.
     if (right) {
       unawaited(HapticFeedback.lightImpact());
     }
@@ -117,9 +98,6 @@ class _SwipeDeckState extends State<SwipeDeck>
       _drag = Offset.zero;
     });
 
-    // Контроллер переключает кота сразу, не дожидаясь конца анимации:
-    // счётчик обновляется мгновенно, а улетающая карточка живёт отдельно
-    // и к состоянию уже не относится.
     final action = right ? widget.controller.like() : widget.controller.skip();
 
     await Future.wait<void>([action, _fly.forward(from: 0)]);
@@ -138,8 +116,6 @@ class _SwipeDeckState extends State<SwipeDeck>
     });
   }
 
-  /// Возврат карточки на место. [Curves.easeOutBack] перелетает ноль и
-  /// возвращается — отсюда ощущение упругости.
   void _onSnapTick() {
     final from = _snapFrom;
     if (from == null) return;
@@ -147,15 +123,12 @@ class _SwipeDeckState extends State<SwipeDeck>
     setState(() => _drag = Offset(from.dx * (1 - t), from.dy * (1 - t)));
   }
 
-  /// Наклон пропорционален смещению: до 16 градусов на краю экрана.
   double _angleFor(double dx) => (dx / _cardWidth) * 0.28;
 
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final cat = controller.cat;
-    // Локальная копия: поле класса не повышается до ненулевого
-    // типа, и пришлось бы ставить восклицательный знак.
     final flying = _flying;
 
     return Column(
@@ -237,7 +210,6 @@ class _SwipeDeckState extends State<SwipeDeck>
   }
 }
 
-/// Подложка под текущей карточкой: подсказывает, что коты не кончились.
 class _BackingCard extends StatelessWidget {
   const _BackingCard();
 
@@ -276,8 +248,6 @@ class _DraggableCard extends StatelessWidget {
   final Offset offset;
   final double angle;
 
-  /// От -1 до 1: насколько карточка уведена влево или вправо. Управляет
-  /// подсказкой-значком, чтобы жест сообщал о своём исходе до отпускания.
   final double progress;
 
   final bool apiKeyMissing;
@@ -310,7 +280,6 @@ class _DraggableCard extends StatelessWidget {
   }
 }
 
-/// Значок поверх карточки, проявляющийся по мере увода в сторону.
 class _DragHint extends StatelessWidget {
   const _DragHint({required this.progress});
 
@@ -323,7 +292,6 @@ class _DragHint extends StatelessWidget {
 
     final theme = Theme.of(context);
     final liking = progress > 0;
-    // progress приходит уже ограниченным диапазоном от -1 до 1.
     final opacity = magnitude;
 
     return IgnorePointer(
@@ -427,8 +395,6 @@ class _RoundButton extends StatelessWidget {
   final Color iconColor;
   final double iconSize;
 
-  /// Публичное поле не повышается до ненулевого типа, поэтому цвет
-  /// обводки вычисляется через локальную переменную, а не через `!`.
   BorderSide get _side {
     final color = border;
     return color == null
@@ -440,8 +406,6 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final disabled = onPressed == null;
     return Opacity(
-      // Заблокированная кнопка остаётся на месте и не меняет размер:
-      // интерфейс не должен прыгать между загрузкой и готовностью.
       opacity: disabled ? 0.45 : 1,
       child: SizedBox(
         width: AppSizes.actionButton,

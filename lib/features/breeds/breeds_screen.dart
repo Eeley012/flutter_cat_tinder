@@ -9,7 +9,6 @@ import '../../widgets/skeleton.dart';
 import 'breed_detail_screen.dart';
 import 'breeds_controller.dart';
 
-/// Каталог пород (С6).
 class BreedsScreen extends StatefulWidget {
   const BreedsScreen({super.key});
 
@@ -21,8 +20,6 @@ class _BreedsScreenState extends State<BreedsScreen> {
   @override
   void initState() {
     super.initState();
-    // loadOnce сам ничего не делает, если каталог уже загружен, поэтому
-    // переключение вкладок его не перезагружает — требование С6.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<BreedsController>().loadOnce();
@@ -37,15 +34,12 @@ class _BreedsScreenState extends State<BreedsScreen> {
 
     final Widget body;
     if (breeds.isEmpty && failure != null) {
-      // Сбой на первой загрузке: показывать нечего, кроме него.
       body = ErrorView(failure: failure, onRetry: controller.retry);
     } else if (breeds.isEmpty && controller.isLoading) {
       body = const _ListSkeleton();
     } else if (breeds.isEmpty) {
       body = _Empty(onRetry: controller.retry);
     } else {
-      // Список уже загружен: сбой повторной загрузки его не стирает,
-      // и каталог остаётся читаемым — О2 и С6.
       body = _BreedList(breeds: breeds);
     }
 
@@ -152,8 +146,6 @@ class _BreedTile extends StatelessWidget {
   }
 }
 
-/// Миниатюра породы. У 41 породы из 107 картинки нет — вместо неё
-/// показывается первая буква названия, а не пустая серая плитка.
 class _Thumb extends StatelessWidget {
   const _Thumb({required this.imageUrl, required this.name});
 
@@ -211,10 +203,6 @@ class _ListSkeleton extends StatelessWidget {
   }
 }
 
-/// Источник ответил, но не знает ни одной породы.
-///
-/// Это не сбой, поэтому текст нейтральный. Но кнопка повтора нужна: без неё
-/// человек остаётся на экране, с которого нечего сделать.
 class _Empty extends StatelessWidget {
   const _Empty({required this.onRetry});
 

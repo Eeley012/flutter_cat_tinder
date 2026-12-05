@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Светлая и тёмная темы приложения.
-///
-/// Какую применить, решает система: [MaterialApp.themeMode] оставлен
-/// по умолчанию, то есть [ThemeMode.system].
 abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
 
@@ -29,8 +25,6 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 64,
-        // Пилюля-индикатор под активной иконкой в макете не нужна: активность
-        // показана цветом иконки и подписи.
         indicatorColor: Colors.transparent,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -76,17 +70,13 @@ abstract final class AppTheme {
     final isLight = brightness == Brightness.light;
     final accent = isLight ? AppColors.lightAccent : AppColors.darkAccent;
 
-    // fromSeed даёт согласованный набор служебных ролей — ошибки, контейнеры
-    // акцента, инверсные поверхности, — которые иначе пришлось бы подбирать
-    // руками. Но его нейтральные поверхности холодно-серые, а нам нужны
-    // тёплый белый и «лунный» графит, поэтому они перекрываются ниже.
+    // fromSeed — ради согласованных служебных ролей; его холодно-серые
+    // нейтральные поверхности перекрываются ниже.
     return ColorScheme.fromSeed(
       seedColor: accent,
       brightness: brightness,
     ).copyWith(
       primary: accent,
-      // В светлой теме белый текст на терракоте даёт 5.58 : 1, в тёмной
-      // тёмный текст на лососевом — 8.03 : 1. Обе пары проходят норму.
       onPrimary: isLight ? AppColors.lightCard : AppColors.darkBackground,
       surface: isLight ? AppColors.lightBackground : AppColors.darkBackground,
       onSurface: isLight
@@ -101,10 +91,8 @@ abstract final class AppTheme {
 
   static const _fontFamily = 'Inter';
 
-  /// Inter подключён одним вариативным файлом, поэтому вес задаётся осью
-  /// `wght` через [FontVariation]. [TextStyle.fontWeight] проставляется тем
-  /// же значением: часть виджетов и платформенных путей отрисовки смотрит
-  /// только на него, и без этого полужирный текст местами остаётся обычным.
+  /// Inter вариативный: вес задаётся осью `wght`, а [TextStyle.fontWeight]
+  /// дублируется — часть путей отрисовки смотрит только на него.
   static TextStyle _inter({
     required double size,
     required FontWeight weight,
@@ -121,40 +109,32 @@ abstract final class AppTheme {
     );
   }
 
-  /// Переопределяются только роли, которые действительно встречаются
-  /// в макете. Виджеты обращаются к ним по имени и не содержат размеров
-  /// шрифта в коде.
   static TextTheme _textTheme(ColorScheme scheme) {
     final primary = scheme.onSurface;
     final secondary = scheme.onSurfaceVariant;
 
     return TextTheme(
-      // Название породы крупно: в деталях кота и в деталях породы.
       headlineSmall: _inter(
         size: 28,
         weight: FontWeight.w600,
         height: 1.1,
         letterSpacing: -0.56,
       ).copyWith(color: primary),
-      // Заголовок экрана каталога.
       headlineMedium: _inter(
         size: 23,
         weight: FontWeight.w600,
         letterSpacing: -0.35,
       ).copyWith(color: primary),
-      // Название приложения в строке над карточкой.
       titleLarge: _inter(
         size: 19,
         weight: FontWeight.w600,
         letterSpacing: -0.19,
       ).copyWith(color: primary),
-      // Заголовок в строке «Назад», название породы в списке.
       titleMedium: _inter(
         size: 16,
         weight: FontWeight.w600,
         letterSpacing: -0.16,
       ).copyWith(color: primary),
-      // Значение характеристики и счётчик лайков.
       titleSmall: _inter(
         size: 15,
         weight: FontWeight.w600,
@@ -163,13 +143,11 @@ abstract final class AppTheme {
         size: 15,
         weight: FontWeight.w400,
       ).copyWith(color: primary),
-      // Описание породы: межстрочный интервал выше обычного, читать легче.
       bodyMedium: _inter(
         size: 14,
         weight: FontWeight.w400,
         height: 1.55,
       ).copyWith(color: primary),
-      // Вторая строка в списке пород, подписи под значениями.
       bodySmall: _inter(
         size: 13,
         weight: FontWeight.w400,
@@ -178,12 +156,10 @@ abstract final class AppTheme {
         size: 15,
         weight: FontWeight.w600,
       ).copyWith(color: primary),
-      // Чипы темперамента.
       labelMedium: _inter(
         size: 13,
         weight: FontWeight.w500,
       ).copyWith(color: primary),
-      // Надзаголовок вроде «ПОРОДА»: разрядка компенсирует верхний регистр.
       labelSmall: _inter(
         size: 11,
         weight: FontWeight.w500,

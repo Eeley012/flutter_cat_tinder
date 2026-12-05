@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/app_failure.dart';
 import '../theme/tokens.dart';
 
-/// Экран ошибки: иконка, заголовок, пояснение и кнопка повтора.
-///
-/// Один виджет на все экраны — чтобы сбой выглядел одинаково и чтобы
-/// `retry_button` существовал ровно в одном месте.
 class ErrorView extends StatelessWidget {
   const ErrorView({required this.failure, required this.onRetry, super.key});
 
@@ -51,7 +47,6 @@ class ErrorView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xl),
-            // Метка нужна и как Semantics, и как Key с тем же именем.
             Semantics(
               identifier: 'retry_button',
               button: true,

@@ -5,9 +5,6 @@ import '../../theme/tokens.dart';
 import '../../widgets/breed_facts.dart';
 import '../../widgets/cat_image.dart';
 
-/// Детали породы: описание и характеристики (С7).
-///
-/// Порода приходит готовым объектом из каталога, поэтому запроса здесь нет.
 class BreedDetailScreen extends StatelessWidget {
   const BreedDetailScreen({required this.breed, super.key});
 
@@ -28,9 +25,7 @@ class BreedDetailScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       body: ListView(
-        // Нижний отступ учитывает системную панель навигации: Android 15+
-        // рисует содержимое под ней, и без этого последние строки текста
-        // остаются нечитаемыми даже при прокрутке до упора.
+        // Android 15+ рисует содержимое под системной панелью навигации.
         padding: EdgeInsets.only(
           bottom: AppSpacing.xxl + MediaQuery.viewPaddingOf(context).bottom,
         ),
@@ -51,8 +46,6 @@ class BreedDetailScreen extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSpacing.xs + 2),
-                      // Expanded, а не голый Text: на узком экране длинное название
-                      // страны иначе выдавило бы строку за край.
                       Expanded(
                         child: Text(origin, style: theme.textTheme.bodySmall),
                       ),
@@ -62,8 +55,6 @@ class BreedDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-          // Картинка есть у 66 пород из 107, поэтому блок условный:
-          // пустая рамка на её месте выглядела бы как сбой загрузки.
           if (imageUrl != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(

@@ -3,15 +3,6 @@ import 'package:flutter/material.dart';
 import '../data/models/breed.dart';
 import '../theme/tokens.dart';
 
-/// Характеристики, темперамент и тексты породы.
-///
-/// Один виджет на оба экрана деталей. Разница между ними получается сама:
-/// объект породы внутри `/images/search` не содержит веса и роста, поэтому
-/// на деталях кота эти плитки просто не появляются — незаполненное поле
-/// скрывается целиком, и «null» на экране не бывает.
-///
-/// Единицы измерения стоят в подписи, а не в значении: встречается и
-/// диапазон `14–17`, и одиночное `1`, а «1 лет» читается как недоделка.
 class BreedFacts extends StatelessWidget {
   const BreedFacts({required this.breed, super.key});
 
@@ -21,8 +12,6 @@ class BreedFacts extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Локальные переменные, а не поля объекта: только они повышаются до
-    // ненулевого типа, и восклицательный знак не нужен.
     final origin = breed.origin;
     final group = breed.breedGroup;
     final lifeSpan = breed.lifeSpanYears;
@@ -79,8 +68,6 @@ class _FactsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // На узком экране сетка становится одной колонкой, иначе значения
-        // вроде «Short/Semi-longhair» обрезались бы.
         final columns = constraints.maxWidth < 320 ? 1 : 2;
         const gap = AppSpacing.sm + 2;
         final tileWidth =

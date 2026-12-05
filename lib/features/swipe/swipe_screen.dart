@@ -8,7 +8,6 @@ import '../cat_detail/cat_detail_screen.dart';
 import 'swipe_controller.dart';
 import 'swipe_deck.dart';
 
-/// Главный экран: случайный кот, счётчик лайков, лайк и пропуск.
 class SwipeScreen extends StatelessWidget {
   const SwipeScreen({super.key});
 
@@ -21,8 +20,6 @@ class SwipeScreen extends StatelessWidget {
       children: [
         _TopBar(likes: controller.likes),
         Expanded(
-          // Ошибка занимает место карточки, но строка со счётчиком остаётся
-          // на экране: счётчик не теряется при сбое — О2.
           child: failure != null && controller.cat == null
               ? ErrorView(failure: failure, onRetry: controller.load)
               : SwipeDeck(
@@ -69,8 +66,6 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Счётчик лайков. Число меняется с короткой анимацией — иначе прирост
-/// легко не заметить, и действие кажется не сработавшим.
 class _LikeCounter extends StatelessWidget {
   const _LikeCounter({required this.likes});
 
@@ -83,7 +78,6 @@ class _LikeCounter extends StatelessWidget {
 
     return Semantics(
       identifier: 'like_counter',
-      // Метка читается вслух как «Лайков: 12» — число есть и в тексте.
       label: 'Лайков: $likes',
       child: Container(
         key: const Key('like_counter'),
@@ -114,8 +108,7 @@ class _LikeCounter extends StatelessWidget {
               ),
               child: Text(
                 '$likes',
-                // Ключ по значению: без него AnimatedSwitcher считает текст
-                // тем же виджетом и анимации не будет.
+                // Без ключа по значению AnimatedSwitcher не увидит смену текста.
                 key: ValueKey<int>(likes),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],

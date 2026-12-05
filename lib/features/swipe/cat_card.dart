@@ -5,15 +5,11 @@ import '../../data/models/cat.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/cat_image.dart';
 
-/// Карточка текущего кота: фото во всю площадь, подпись с породой поверх него.
 class CatCard extends StatelessWidget {
   const CatCard({required this.cat, required this.apiKeyMissing, super.key});
 
   final Cat cat;
 
-  /// Если ключ не задан, API отдаёт котов вообще без породы. Подпись тогда
-  /// говорит про ключ, а не про породу: иначе отсутствие ключа выглядит
-  /// как испорченные данные (Р13).
   final bool apiKeyMissing;
 
   @override
@@ -47,8 +43,6 @@ class CatCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               CatImage(url: cat.imageUrl),
-              // Затемнение снизу: без него белая подпись теряется на светлом
-              // фото. Это не украшение, а условие читаемости.
               const _BottomScrim(),
               Positioned(
                 left: AppSpacing.xl - 4,
@@ -138,8 +132,6 @@ class _BreedName extends StatelessWidget {
         child: Text(
           name,
           key: const Key('cat_breed_name'),
-          // Длинные названия вроде Norwegian Forest Cat переносятся,
-          // а не обрезаются — требование узкого экрана из С8.
           maxLines: 2,
           style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
         ),

@@ -2,15 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Единственный виджет, через который в приложении рисуются картинки из сети.
-///
-/// Решение Р4: обычный [Image.network] вместо `cached_network_image`. Кэша
-/// в памяти, который Flutter держит сам, здесь достаточно — коты случайные,
-/// и один и тот же адрес почти никогда не запрашивается дважды. Пакет при
-/// этом приносил шестьдесят транзитивных зависимостей, включая SQLite.
-///
-/// Всё в одном месте ещё и потому, что обработка «картинка не загрузилась»
-/// (состояние О8) должна выглядеть одинаково на всех экранах.
 class CatImage extends StatelessWidget {
   const CatImage({required this.url, this.fit = BoxFit.cover, super.key});
 
@@ -28,27 +19,14 @@ class CatImage extends StatelessWidget {
         if (progress == null) return child;
         return const _ImagePlaceholder();
       },
-      // О8: адрес может быть битым, файл — удалённым, сеть — пропасть
-      // посреди загрузки. Экран при этом остаётся рабочим.
       errorBuilder: (context, error, stackTrace) =>
           const _ImagePlaceholder(failed: true),
     );
   }
 }
 
-/// Фотография в кадре её собственной формы.
-///
-/// Раньше блок под фото был «вся ширина × фиксированная высота». От этого
-/// при расширении окна блок становился всё более вытянутым, и [BoxFit.cover]
-/// срезал верх и низ — вертикальный кот превращался в зазумленный поперечный
-/// лоскут. Заметно это было уже на ширине телефона: 390 × 196 — почти 2:1,
-/// тогда как коты обычно 4:3 или 3:4.
-///
-/// Теперь кадр принимает пропорции самого снимка, которые API сообщает
-/// вместе с адресом. Поскольку форма кадра и форма фото совпадают,
-/// обрезать нечего в принципе. Высота ограничена [maxHeight]: если по ширине
-/// кадр оказался бы выше предела, он уменьшается целиком, сохраняя форму,
-/// и центрируется. Ровно то поведение, которого ждут от просмотра фото.
+/// Кадр в пропорциях самого снимка, поэтому [BoxFit.cover] ничего не
+/// обрезает; по высоте ограничен [maxHeight].
 class CatPhoto extends StatelessWidget {
   const CatPhoto({
     required this.url,
@@ -58,11 +36,7 @@ class CatPhoto extends StatelessWidget {
   });
 
   final String url;
-
-  /// Отношение ширины к высоте. `null`, если API размеров не сообщил, —
-  /// тогда берётся умеренно альбомная форма, а не вытянутая полоса.
   final double? aspectRatio;
-
   final double maxHeight;
 
   static const _fallbackAspectRatio = 4 / 3;
@@ -75,9 +49,6 @@ class CatPhoto extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: AspectRatio(
-          // AspectRatio сам выбирает: уместиться по ширине или, если так
-          // выходит слишком высоко, по высоте. Center ставит результат
-          // посередине.
           aspectRatio: aspectRatio ?? _fallbackAspectRatio,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.card),

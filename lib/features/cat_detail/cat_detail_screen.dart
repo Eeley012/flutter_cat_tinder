@@ -5,11 +5,6 @@ import '../../theme/tokens.dart';
 import '../../widgets/breed_facts.dart';
 import '../../widgets/cat_image.dart';
 
-/// Детали кота: то же изображение и вся информация о породе, которую отдаёт
-/// источник (С5).
-///
-/// Кот передаётся готовым объектом, повторный запрос не делается. Поэтому
-/// экран не может показать другого кота, и у него нет ни загрузки, ни ошибки.
 class CatDetailScreen extends StatelessWidget {
   const CatDetailScreen({required this.cat, super.key});
 
@@ -29,9 +24,7 @@ class CatDetailScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
       ),
       body: ListView(
-        // Нижний отступ учитывает системную панель навигации: Android 15+
-        // рисует содержимое под ней, и без этого последние строки текста
-        // остаются нечитаемыми даже при прокрутке до упора.
+        // Android 15+ рисует содержимое под системной панелью навигации.
         padding: EdgeInsets.only(
           bottom: AppSpacing.xxl + MediaQuery.viewPaddingOf(context).bottom,
         ),
